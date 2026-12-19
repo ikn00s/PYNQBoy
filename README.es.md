@@ -13,6 +13,16 @@ Todo lo que tiene la Game Boy se recrea como lo hace la Game Boy; solo se añade
 
 > **Estado del proyecto: recién empezado.** De momento el repositorio contiene la documentación de referencia. El código se irá añadiendo paso a paso según se alcance cada hito.
 
+## Por qué este proyecto
+
+El mejor juguete que he tenido en mi vida me lo regalaron mis padres el día de Reyes (6 de enero) de 1991. No os podéis imaginar la ilusión que me hizo, las horas que jugué y el impacto que tuvo en mi desarrollo cultural. Nintendo entró a formar parte de mi vida como una gran influencia cultural y con unos valores que, bajo mi punto de vista, son los mejores de toda la industria del videojuego. Con los años he ido haciendo cosillas con las distintas consolas de bolsillo de Nintendo que he tenido.
+
+Por otro lado, siempre me ha interesado el mundo de la emulación: ser capaz de programar un emulador de Z80, de Motorola 68000 y, cómo no, del Sharp LR35902. Pues bien, el momento ha llegado. Me hace muchísima ilusión embarcarme en este proyecto y espero que no sea el último en el ámbito de la emulación.
+
+Mi objetivo es respetar al máximo el SoC y dotarlo de una capa externa que nos permita adentrarnos en el «retrofreakismo» de dotar a la Game Boy de algún elemento del momento dorado de la tecnología que estamos viviendo. Por supuesto, la IA va a jugar un papel importantísimo en este proyecto, pero no como redactora de código: esa parte quiero hacerla yo, y me hace mucha ilusión hacerla íntegramente. Si soy capaz de acabarlo, espero que lo disfrutéis con la misma intensidad con la que lo estoy haciendo yo.
+
+— Javier Sanchis Muñoz
+
 ## Objetivo y novedad
 
 Ya existen modelos del DMG-CPU a nivel de puertas obtenidos de su silicio, pero son **modelos de simulación** (GateBoy, dmg-sim, el modelo del SM83 de Gekkio, emu-russia/dmgcpu); ninguno funciona en una FPGA. Las Game Boy que sí funcionan en FPGA, incluida una en la PYNQ-Z2, son **diseños propios** que reproducen el comportamiento, no el circuito.

@@ -13,6 +13,16 @@ Everything the Game Boy has is recreated as the Game Boy does it; only what the 
 
 > **Project status: just started.** The repository currently holds the reference documentation. The code will be added step by step as each milestone is reached.
 
+## Why this project
+
+The best toy I have ever had was a present from my parents on Three Kings' Day (6 January) 1991. You cannot imagine how excited I was, the hours I spent playing and the impact it had on my cultural development. Nintendo became part of my life as a great cultural influence, with values that, in my view, are the best in the whole video game industry. Over the years I have tinkered with the different Nintendo handheld consoles I have owned.
+
+I have also always been interested in emulation: being able to write an emulator for the Z80, the Motorola 68000 and, of course, the Sharp LR35902. Well, the moment has come. I am really excited to embark on this project, and I hope it will not be my last one in the field of emulation.
+
+My aim is to respect the SoC as much as possible and to give it an outer layer that lets us dive into the «retro-geekery» of fitting the Game Boy with something from the golden age of technology we are living in. Of course, AI will play a very important role in this project, but not as a code writer: I want to write that part myself, and I am really looking forward to doing all of it. If I manage to finish it, I hope you enjoy it as intensely as I am enjoying it.
+
+— Javier Sanchis Muñoz
+
 ## Aim and novelty
 
 Gate-level models of the DMG-CPU derived from its silicon already exist, but as **simulation models** (GateBoy, dmg-sim, Gekkio's SM83 model, emu-russia/dmgcpu); none of them runs on an FPGA. The Game Boys that do run on FPGAs, including one on the PYNQ-Z2, are **designs of their own** that reproduce the behaviour, not the circuit.
