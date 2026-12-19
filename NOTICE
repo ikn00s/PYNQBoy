@@ -1,0 +1,19 @@
+PYNQBoy: the original Game Boy recreated in hardware on the PYNQ-Z2
+Copyright 2026 Javier Sanchis Muñoz <javio@javio.org>
+https://github.com/ikn00s/PYNQBoy
+
+This product includes source code (SystemVerilog RTL, testbenches, constraints,
+scripts and C software for the Zynq processing system) licensed under the
+Apache License, Version 2.0. See the LICENSE file.
+
+The documentation (docs/) and figures (figures/) are licensed under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0).
+See LICENSE-docs.
+
+If you use or redistribute this work, please keep this NOTICE file and cite
+the author as described in CITATION.cff.
+
+Game Boy and Nintendo are trademarks of Nintendo Co., Ltd. This is an
+independent project, not affiliated with, sponsored or endorsed by Nintendo,
+AMD/Xilinx or TUL. No Nintendo boot ROM, game ROM or other copyrighted game
+data is included in this repository.
