@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "PYNQBoy: the original Game Boy recreated in hardware on the PYNQ-Z2"
+title: "PYNQBoy: the original Game Boy chip, translated from its silicon to the PYNQ-Z2"
 type: software
 authors:
   - family-names: "Sanchis Muñoz"
@@ -22,3 +22,5 @@ keywords:
   - bare-metal
   - HDMI
   - hardware/software co-design
+  - reverse engineering
+  - DMG-CPU

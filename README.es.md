@@ -1,21 +1,23 @@
-# PYNQBoy: la Game Boy original recreada en hardware en la PYNQ-Z2
+# PYNQBoy: el chip de la Game Boy original, traducido de su silicio a la PYNQ-Z2
 
 🇬🇧 [English version](README.md)
 
-**PYNQBoy** recrea la **Game Boy** original de Nintendo (DMG-01, 1989) en la lógica programable de la placa **TUL PYNQ-Z2** (Zynq XC7Z020). No emula la consola por software: la CPU SM83, la PPU (vídeo), la APU (sonido), el temporizador, las interrupciones y el mapa de memoria se describen como hardware en **SystemVerilog** y funcionan en la FPGA, lo más fieles posible a la temporización original.
+**PYNQBoy** recrea la **Game Boy** original de Nintendo (DMG-01, 1989) en la lógica programable de la placa **TUL PYNQ-Z2** (Zynq XC7Z020), siguiendo lo más fielmente posible la arquitectura del hardware real.
 
-El diseño es **bare metal** (sin sistema operativo). El ARM Cortex-A9 del Zynq no emula nada: solo hace de controlador del sistema alrededor de la consola:
+No es un emulador por software ni un diseño libre en hardware «que se comporta como» una Game Boy. El punto de partida es **el propio chip DMG-CPU B**, tal y como lo ha reconstruido la comunidad a partir de fotografías de su silicio (Furrtek, msinger y otros): sus bloques, sus buses, sus señales internas y sus fases de reloj. Ese circuito se **traduce a SystemVerilog síncrono y sintetizable**, para que pueda funcionar en tiempo real en una FPGA con el mismo comportamiento ciclo a ciclo que el chip original.
 
-- **Cargar el juego** (el «cartucho») desde la tarjeta microSD a la memoria.
-- **Inicializar periféricos** que son tediosos de configurar desde lógica: la secuencia de arranque del LCD y el códec de audio ADAU1761 por I²C.
-- **Depurar en la placa real**: registros por AXI-Lite para parar la CPU, avanzar instrucción a instrucción, leer sus registros y poner puntos de ruptura.
+Todo lo que tiene la Game Boy se recrea como lo hace la Game Boy; solo se añade a su alrededor lo que la Game Boy no tiene:
 
-Salida de vídeo prevista, desde un único framebuffer:
-
-- **HDMI** a 640×480 y 60 Hz, con escalado entero ×3 (480×432), para probar con comodidad.
-- **Una pantalla LCD** conectada a los conectores de la placa (el panel está por elegir).
+- **La consola:** un módulo DMG-CPU con **los mismos pines que el chip real** (bus externo, bus de vídeo, señales de la pantalla, líneas del joypad y sonido) y, a su alrededor, una **placa virtual** con la WRAM, la VRAM y un cartucho emulado, conectados a través de esos pines con su temporización original.
+- **Lo que la Game Boy no tiene**, fuera de la consola: adaptadores que convierten las señales originales de la pantalla en **HDMI** y en una **pantalla LCD** conectada a la placa, la ruta del sonido hasta el **códec ADAU1761** y el **ARM en bare metal** del Zynq (sin sistema operativo) como controlador del sistema: carga el juego desde la microSD, inicializa los periféricos y ofrece depuración en la placa real.
 
 > **Estado del proyecto: recién empezado.** De momento el repositorio contiene la documentación de referencia. El código se irá añadiendo paso a paso según se alcance cada hito.
+
+## Objetivo y novedad
+
+Ya existen modelos del DMG-CPU a nivel de puertas obtenidos de su silicio, pero son **modelos de simulación** (GateBoy, dmg-sim, el modelo del SM83 de Gekkio, emu-russia/dmgcpu); ninguno funciona en una FPGA. Las Game Boy que sí funcionan en FPGA, incluida una en la PYNQ-Z2, son **diseños propios** que reproducen el comportamiento, no el circuito.
+
+El objetivo de PYNQBoy es cubrir ese hueco: **el DMG-CPU completo, núcleo SM83 incluido, traducido desde los esquemas obtenidos por ingeniería inversa del silicio a lógica síncrona y funcionando en tiempo real en una FPGA.** A fecha de 19 de diciembre de 2026 no se ha encontrado ningún trabajo público anterior que lo haga. Solo se afirmará en este repositorio cuando el diseño funcione y su exactitud esté medida.
 
 ## Documentación
 
@@ -23,32 +25,30 @@ Salida de vídeo prevista, desde un único framebuffer:
 |---|---|---|
 | Infografía: la Game Boy DMG por dentro (bloques, siglas, buses, mapa de memoria, registros; 2 láminas) | [Infografia_GameBoy_DMG_ES.pdf](docs/Infografia_GameBoy_DMG_ES.pdf) | [GameBoy_DMG_Infographic_EN.pdf](docs/GameBoy_DMG_Infographic_EN.pdf) |
 
-## Hoja de ruta
+## Método
 
-Cada hito se apoya en el anterior, empezando por pasos muy sencillos tipo «Hola mundo».
+- **Traducción desde el silicio, bloque a bloque.** El autor escribe el RTL leyendo los esquemas, con los nombres de puerta originales (los códigos de cuatro letras de Furrtek) en los comentarios, para que cada línea se pueda trazar hasta el chip.
+- **De lógica asíncrona a síncrona.** El chip original usa latches, varias fases de reloj, buses precargados y latches dinámicos. La versión para FPGA usa un único reloj rápido; cada fase original se convierte en una habilitación de reloj y cada latch en un biestable que captura en la fase correcta, sin cambiar el comportamiento ciclo a ciclo visto desde fuera.
+- **Un modelo de referencia «dorado».** Cada bloque se cosimula con un modelo de simulación a nivel de puertas del chip original, comparando señales ciclo a ciclo, antes de pasar al siguiente bloque.
+- **Las ROMs de test como segunda red de seguridad** (Blargg, mooneye-test-suite, `dmg-acid2`), con una tabla pública de resultados.
+- **La placa, solo después de que la simulación cuadre.**
+
+## Hoja de ruta
 
 | N.º | Hito | Estado |
 |---|---|---|
-| 0 | Barras de color por HDMI: generador de temporización de vídeo y codificador TMDS | Pendiente |
-| 1 | Framebuffer de 160×144 a 2 bits en BRAM, mostrado por HDMI con escalado ×3 | Pendiente |
-| 1b | El mismo framebuffer en el LCD | Pendiente |
-| 2 | Esqueleto de la CPU SM83: búsqueda, decodificación y unas pocas instrucciones | Pendiente |
-| 3 | Juego de instrucciones completo, por grupos (cargas, ALU, saltos y pila, prefijo `CB`, `DAA`) | Pendiente |
-| 4 | Bus y mapa de memoria; las ROMs de test `cpu_instrs` de Blargg pasan en simulación | Pendiente |
-| 5 | Interrupciones y temporizador (`instr_timing`, tests de mooneye) | Pendiente |
-| 6 | PPU: fondo, ventana, sprites, `STAT`/`LY`, DMA de OAM (`dmg-acid2`) | Pendiente |
-| 7 | Joypad | Pendiente |
-| 8 | MBC1 y ROMs grandes (DDR por AXI HP) | Pendiente |
-| 9 | APU y sonido por el códec ADAU1761 | Pendiente |
-
-## Decisiones de diseño
-
-- **SystemVerilog, subconjunto sintetizable.** `enum` para las máquinas de estados, `always_ff`/`always_comb`, `struct packed` y `unique case`. Las clases y demás construcciones no sintetizables quedan fuera del RTL.
-- **Un reloj rápido y habilitaciones de reloj.** Los 4,194304 MHz del original se obtienen como pulsos de habilitación a partir de un reloj más rápido generado por el MMCM, nunca como un reloj derivado por lógica.
-- **Precisión de ciclo M desde el principio.** Cada instrucción es una secuencia de ciclos M con como mucho un acceso a memoria cada uno, como en el SM83 real.
-- **La PPU no sabe nada de pantallas.** Escribe en un framebuffer de doble puerto, y cada salida (HDMI y LCD) tiene su propio lector en su propio dominio de reloj.
-- **Simulación con Verilator** (lo bastante rápido para ejecutar ROMs de test completas) y xsim para los bloques pequeños.
-- **Sin la boot ROM de Nintendo.** El diseño arranca en `0x0100` con los registros cargados con sus valores posteriores al arranque, o usa una boot ROM libre.
+| 0 | Estudio del chip: partición en bloques, generación de reloj, fases y reset | Pendiente |
+| 1 | Entorno de verificación: Verilator, cosimulación con el modelo de referencia y comparación de señales | Pendiente |
+| 2 | Infraestructura de vídeo en la placa: salida HDMI y captura de las señales originales de la pantalla en un framebuffer | Pendiente |
+| 3 | Generador de reloj y reset traducido a lógica síncrona | Pendiente |
+| 4 | Temporizador y `DIV` | Pendiente |
+| 5 | Interrupciones, decodificación de direcciones, HRAM e interfaz de la boot ROM | Pendiente |
+| 6 | DMA de OAM | Pendiente |
+| 7 | PPU y señales de la pantalla, mostradas por HDMI | Pendiente |
+| 8 | Núcleo SM83 traducido desde sus esquemas | Pendiente |
+| 9 | DMG-CPU completo con la placa virtual (WRAM, VRAM, cartucho emulado); ROMs de test | Pendiente |
+| 10 | APU y sonido por el códec ADAU1761 | Pendiente |
+| 11 | Joypad, pantalla LCD y cartuchos con MBC cargados desde la microSD | Pendiente |
 
 ## Estructura
 
@@ -56,41 +56,47 @@ Cada hito se apoya en el anterior, empezando por pasos muy sencillos tipo «Hola
 docs/       Documentación de referencia en PDF (castellano e inglés)
 ```
 
-Previsto a medida que crezca el proyecto: `rtl/` (SystemVerilog), `tb/` (testbenches), `sim/` (Verilator), `vivado/` (restricciones y block design), `sdk/` (código C del sistema de procesamiento) y `figures/`.
+Previsto a medida que crezca el proyecto: `rtl/` (SystemVerilog), `tb/` (testbenches), `sim/` (Verilator y cosimulación), `vivado/` (restricciones y block design), `sdk/` (código C del sistema de procesamiento) y `figures/`.
 
 ## Hardware y herramientas
 
 - Placa TUL PYNQ-Z2, tarjeta microSD, monitor HDMI y una pantalla LCD (por elegir)
 - Vivado 2018.2 y Xilinx SDK 2018.2
 - Verilator para la simulación
-- ROMs de test: Blargg (`cpu_instrs`, `instr_timing`), mooneye-test-suite y `dmg-acid2`
 
 **No se incluyen juegos comerciales ni la boot ROM de Nintendo.** Usa ROMs homebrew o de test libres, o copias de cartuchos que tengas.
 
 ## Trabajos relacionados
 
-Recrear la Game Boy en una FPGA ya se ha hecho antes, en muchas placas. En la PYNQ-Z2 en concreto se han encontrado estos proyectos públicos:
+- **Modelos de simulación a nivel de puertas obtenidos del silicio:** [GateBoy](https://github.com/aappleby/metroboy), de Austin Appleby; [dmg-sim](https://github.com/msinger/dmg-sim), de msinger; el modelo del SM83 en [gb-research de Gekkio](https://github.com/Gekkio/gb-research/tree/main/sm83-cpu-core), y [emu-russia/dmgcpu](https://github.com/emu-russia/dmgcpu).
+- **Game Boy en FPGA diseñadas a partir del comportamiento:** en la PYNQ-Z2, [gameboy-fpga](https://eli.lipsitz.net/posts/fpga-gameboy-emulator/), de Eli Lipsitz (Chisel, bajo Linux de PYNQ); en otras placas, el núcleo de Game Boy de MiSTer, [VerilogBoy](https://github.com/zephray/VerilogBoy), [FPGABoy](https://github.com/trun/fpgaboy) y el [IceBoy](https://iceboy.a-singer.de/) original de msinger, que su autor piensa reimplementar tras su investigación sobre los esquemas.
+- **En la PYNQ-Z2 con síntesis de alto nivel:** [augustye/gameboy](https://github.com/augustye/gameboy), un emulador en C sintetizado con HLS y controlado desde un overlay de PYNQ.
 
-- **[gameboy-fpga](https://github.com/elipsitz/gameboy-fpga)**, de Eli Lipsitz (2023, descrito en [Building an FPGA Game Boy emulator](https://eli.lipsitz.net/posts/fpga-gameboy-emulator/)): CPU, PPU y APU en la FPGA, escritas en Chisel, con salida HDMI y soporte para cartuchos reales. Funciona bajo Linux de PYNQ, con un overlay de Python que carga las ROMs y lee el mando.
-- **[augustye/gameboy](https://github.com/augustye/gameboy)**: un emulador en C sintetizado con síntesis de alto nivel (HLS) y controlado desde un overlay de Python de PYNQ, orientado al aprendizaje por refuerzo; su salida es una animación GIF.
+## Material de terceros y créditos
 
-Otros núcleos conocidos en otras placas son el núcleo de Game Boy de MiSTer/MiST, [VerilogBoy](https://github.com/zephray/VerilogBoy) y [FPGABoy](https://github.com/trun/fpgaboy).
+Este proyecto se apoya en el trabajo de la comunidad de investigación de la Game Boy. Todo el material de terceros que se use se cita y se usa respetando su licencia.
 
-Lo que aporta PYNQBoy es la combinación de un **diseño bare metal sin Linux ni PYNQ**, una SM83 escrita desde cero en **SystemVerilog a mano**, **dos salidas de vídeo simultáneas** (HDMI y LCD), un **reparto hardware/software** claro con el sistema de procesamiento como controlador y depurador, y una **documentación paso a paso bilingüe** (castellano e inglés) para que cualquiera pueda seguir y reproducir el proceso.
+| Material | Autor | Uso en este proyecto | Licencia |
+|---|---|---|---|
+| [DMG-CPU-Inside](https://github.com/furrtek/DMG-CPU-Inside): superposición sobre el silicio y esquemas del DMG-CPU B | Furrtek | Referencia para la traducción del chip | CC BY-SA 4.0 |
+| [dmg-schematics](https://github.com/msinger/dmg-schematics): esquemas corregidos del DMG-CPU B y del núcleo SM83, y netlists | msinger y colaboradores | Referencia principal para la traducción, SM83 incluido | Derivado del trabajo de Furrtek (CC BY-SA 4.0); ver el repositorio |
+| [dmg-sim](https://github.com/msinger/dmg-sim): modelo de simulación a nivel de puertas | msinger | Modelo de referencia «dorado» en los testbenches; no se copia en el RTL | CC BY-SA 4.0 |
+| [Pan Docs](https://gbdev.io/pandocs) y *Game Boy: Complete Technical Reference* | Comunidad gbdev; Gekkio | Referencia técnica para la documentación | Ver cada fuente |
+| ROMs de test (Blargg, mooneye-test-suite, `dmg-acid2`) | Sus autores | Verificación; no se redistribuyen | Ver cada fuente |
 
 ## Contexto
 
-Proyecto personal desarrollado mientras curso el Máster Multinacional en Microelectrónica de la Universitat de València. No forma parte de ningún trabajo de asignatura. La PYNQ-Z2 es la placa que se usa en la asignatura de Sistemas Embebidos del máster, y los objetivos son aprender a hacer un emulador en hardware y practicar paso a paso el codiseño hardware/software.
+Proyecto personal desarrollado mientras curso el Máster Multinacional en Microelectrónica de la Universitat de València. No forma parte de ningún trabajo de asignatura. La PYNQ-Z2 es la placa que se usa en la asignatura de Sistemas Embebidos del máster. Los objetivos son entender un chip real hasta sus puertas lógicas, aprender a traducir lógica asíncrona antigua a lógica síncrona para FPGA y practicar paso a paso el codiseño hardware/software.
 
 ## Autoría y origen del material
 
-El diseño, el código y las decisiones son obra del autor. La documentación describe el hardware de la Game Boy con redacción y maquetación propias, a partir de la documentación pública de la comunidad (Pan Docs y la *Game Boy: Complete Technical Reference* de Gekkio); no se reutiliza código de otros núcleos.
+La traducción a RTL, el código, el entorno de verificación y las decisiones son obra del autor. La traducción se basa en los esquemas de terceros citados arriba; no se copia en el RTL código de otros núcleos ni de modelos de simulación. La documentación describe el hardware de la Game Boy con redacción y maquetación propias.
 
 ## Uso de inteligencia artificial
 
 En este proyecto se usa un asistente de IA (Claude, de Anthropic) **como consultor y para la documentación**, no para escribir el código:
 
-- **Consulta:** explicar la arquitectura de la Game Boy, proponer la hoja de ruta y las decisiones de diseño, señalar referencias y ROMs de test, y revisar los diseños y el código del autor cuando este lo pide.
+- **Consulta:** explicar la arquitectura de la Game Boy y los esquemas obtenidos por ingeniería inversa, proponer el método, la hoja de ruta y las decisiones de diseño, investigar los trabajos relacionados y sus licencias, y revisar los diseños y el código del autor cuando este lo pide.
 - **Documentación:** preparar la infografía y los documentos de referencia, redactar los README y preparar y subir el material a GitHub.
 - **Código:** el código SystemVerilog y C lo escribe el autor, paso a paso. La IA puede revisarlo y sugerir correcciones, pero no lo escribe.
 
@@ -98,14 +104,15 @@ En este proyecto se usa un asistente de IA (Claude, de Anthropic) **como consult
 
 ## Licencia
 
-- **Código** (SystemVerilog, testbenches, restricciones, scripts y C): [Apache 2.0](LICENSE). Conserva el fichero [NOTICE](NOTICE) en cualquier redistribución.
-- **Documentación y figuras** (`docs/`, `figures/`): [CC BY 4.0](LICENSE-docs).
+- **Código original** (escrito desde cero, no derivado de los esquemas: adaptadores de vídeo, entorno de verificación, scripts y software en C): [Apache 2.0](LICENSE). Conserva el fichero [NOTICE](NOTICE) en cualquier redistribución.
+- **RTL traducido desde los esquemas del DMG-CPU:** se distribuirá en condiciones compatibles con la licencia CC BY-SA 4.0 de esos esquemas (CompartirIgual), citando a sus autores. La licencia exacta se fijará antes de añadir el primer fichero de este tipo.
+- **Documentación y figuras** (`docs/`, `figures/`): [CC BY 4.0](LICENSE-docs). Las figuras derivadas de los esquemas de terceros, si las hay, llevarán CC BY-SA 4.0 y el crédito correspondiente.
 
 Game Boy y Nintendo son marcas de Nintendo Co., Ltd. Este es un proyecto independiente, sin relación con Nintendo, AMD/Xilinx ni TUL, que no lo patrocinan ni lo respaldan. Con este proyecto no se distribuye la boot ROM de Nintendo, ni ROMs de juegos, ni otros datos de juegos protegidos por derechos de autor. Todo se proporciona «tal cual», sin garantía de ningún tipo.
 
 ## Cómo citar
 
-> Sanchis Muñoz, J. (2026). *PYNQBoy: la Game Boy original recreada en hardware en la PYNQ-Z2.* https://github.com/ikn00s/PYNQBoy
+> Sanchis Muñoz, J. (2026). *PYNQBoy: el chip de la Game Boy original, traducido de su silicio a la PYNQ-Z2.* https://github.com/ikn00s/PYNQBoy
 
 Ver también [CITATION.cff](CITATION.cff).
 

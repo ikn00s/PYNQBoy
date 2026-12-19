@@ -1,10 +1,15 @@
-PYNQBoy: the original Game Boy recreated in hardware on the PYNQ-Z2
+PYNQBoy: the original Game Boy chip, translated from its silicon to the PYNQ-Z2
 Copyright 2026 Javier Sanchis Muñoz <javio@javio.org>
 https://github.com/ikn00s/PYNQBoy
 
-This product includes source code (SystemVerilog RTL, testbenches, constraints,
-scripts and C software for the Zynq processing system) licensed under the
-Apache License, Version 2.0. See the LICENSE file.
+This product includes original source code (written from scratch, not derived
+from third-party schematics) licensed under the Apache License, Version 2.0.
+See the LICENSE file.
+
+RTL translated from the reverse-engineered DMG-CPU B schematics (Furrtek,
+DMG-CPU-Inside, CC BY-SA 4.0; msinger, dmg-schematics) is distributed under
+terms compatible with CC BY-SA 4.0 and credits those authors, as stated in the
+README.
 
 The documentation (docs/) and figures (figures/) are licensed under the
 Creative Commons Attribution 4.0 International licence (CC BY 4.0).
