@@ -6,6 +6,8 @@
 
 It is neither a software emulator nor a free hardware design «that behaves like» a Game Boy. The starting point is the **DMG-CPU B chip itself**, as reconstructed from photographs of its silicon by the community (Furrtek, msinger and others): its blocks, its buses, its internal signals and its clock phases. That circuit is **translated into synchronous, synthesisable SystemVerilog**, so that it can run in real time on an FPGA with the same cycle-by-cycle behaviour as the original chip.
 
+The **B revision** is chosen because it is the one the community has reconstructed from the silicon. The original Game Boy went through several revisions of its chip (DMG-CPU, A, B, C and the resin-encapsulated «glop-top» version), which are not guaranteed to behave identically and use two different boot ROMs. PYNQBoy recreates exactly a DMG-CPU B: if a test shows behaviour specific to another revision, that is the reason.
+
 Everything the Game Boy has is recreated as the Game Boy does it; only what the Game Boy does not have is added around it:
 
 - **The console:** a DMG-CPU module with the **same pins as the real chip** (external bus, video bus, LCD signals, joypad lines and sound), and a **virtual board** around it with the WRAM, the VRAM and an emulated cartridge, connected through those pins with their original timing.
